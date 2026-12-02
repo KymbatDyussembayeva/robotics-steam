@@ -1,0 +1,216 @@
+<title>Своя игра: Проектная робототехника</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@700;800&display=swap">
+<style>
+:root{--bg:#f4f1e8;--panel:#fffdf7;--fg:#1b2b22;--muted:#5d6b62;--tile:#1f5c42;--tile-fg:#ffd23f;--tile-used:#d8d4c4;--tile-used-fg:#9a9784;--accent:#e0a800;--accent-fg:#1b2b22;--line:#d7d2bf;--ok:#1f7a45;--bad:#b3341f;--shadow:0 6px 20px rgba(30,40,30,.14)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a14;--panel:#16251c;--fg:#eef2e8;--muted:#9db0a2;--tile:#1f5c42;--tile-fg:#ffd23f;--tile-used:#1b2a21;--tile-used-fg:#4b5d51;--accent:#ffd23f;--accent-fg:#1b2b22;--line:#2a3d31;--ok:#58c785;--bad:#ff7a63;--shadow:0 6px 20px rgba(0,0,0,.5);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1a14;--panel:#16251c;--fg:#eef2e8;--muted:#9db0a2;--tile:#1f5c42;--tile-fg:#ffd23f;--tile-used:#1b2a21;--tile-used-fg:#4b5d51;--accent:#ffd23f;--accent-fg:#1b2b22;--line:#2a3d31;--ok:#58c785;--bad:#ff7a63;--shadow:0 6px 20px rgba(0,0,0,.5);color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:Inter,system-ui,sans-serif;padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));line-height:1.45}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font:800 clamp(22px,3.6vw,36px)/1.1 Montserrat,Inter,sans-serif;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 18px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow)}
+button{font:600 15px Inter,sans-serif;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:10px;padding:9px 14px}
+button.primary{background:var(--accent);color:var(--accent-fg);border-color:transparent}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input{font:500 15px Inter,sans-serif;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0}
+.setup .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.setup .teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+input[type=radio]{padding:0;margin-right:4px}.modes{flex-direction:column;align-items:flex-start;gap:6px}.hint{color:var(--muted);font-size:15px;margin:0 0 8px}.who{font:700 clamp(18px,2.8vw,26px) Montserrat,sans-serif;margin:8px 0}.team.turn{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent)}
+.rules{color:var(--muted);font-size:14px;margin:12px 0 0;padding-left:18px}
+.board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:14px 0}
+.cat{background:var(--tile);color:#fff;border-radius:10px;padding:10px 8px;text-align:center;font:800 clamp(11px,1.5vw,16px)/1.2 Montserrat,Inter,sans-serif;display:flex;align-items:center;justify-content:center;min-height:64px;text-transform:uppercase;letter-spacing:.02em;overflow-wrap:anywhere}
+.cell{background:var(--tile);color:var(--tile-fg);font:800 clamp(18px,3.2vw,34px) Montserrat,sans-serif;border:0;border-radius:10px;min-height:clamp(54px,9vw,92px);padding:0}
+.cell:hover:not(:disabled){filter:brightness(1.15);transform:translateY(-1px)}
+.cell:disabled{background:var(--tile-used);color:var(--tile-used-fg);cursor:default}
+.score{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:6px}
+.team{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.team b{display:block;overflow-wrap:anywhere}
+.team .pts{font:800 28px Montserrat,sans-serif;color:var(--ok)}
+.team .pts.neg{color:var(--bad)}
+.team .adj{display:flex;gap:6px;margin-top:4px}
+.team .adj button{padding:3px 10px;font-size:14px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.modal{position:fixed;inset:0;background:rgba(5,12,8,.78);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+.modal[hidden]{display:none}
+.card{background:var(--panel);width:min(920px,100%);max-height:100%;overflow:auto;border-radius:18px;padding:clamp(18px,4vw,36px);border:2px solid var(--accent)}
+.meta{color:var(--muted);font:700 14px Montserrat,sans-serif;text-transform:uppercase;letter-spacing:.05em;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.q{font:700 clamp(20px,3.6vw,34px)/1.3 Montserrat,Inter,sans-serif;margin:16px 0}
+.a{font:500 clamp(18px,2.8vw,26px)/1.4 Inter,sans-serif;background:var(--bg);border-left:6px solid var(--ok);border-radius:8px;padding:14px 16px;margin:12px 0;white-space:pre-line}
+.timer{font:800 22px Montserrat,sans-serif;color:var(--accent);min-width:3ch}
+.timer.low{color:var(--bad)}
+.award{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px;margin-top:10px}
+.award .t{border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center}
+.award .t span{display:block;font-weight:600;margin-bottom:6px;overflow-wrap:anywhere}
+.award .t button{padding:5px 10px;margin:0 2px}
+.ok{background:var(--ok);color:#fff;border-color:transparent}
+.no{background:var(--bad);color:#fff;border-color:transparent}
+.part{background:var(--accent);color:var(--accent-fg);border-color:transparent}
+.badge{background:var(--accent);color:var(--accent-fg);border-radius:999px;padding:3px 12px;font:800 13px Montserrat,sans-serif}
+.wager{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:10px 0}
+.wager label{display:block;font-size:13px;color:var(--muted)}
+.wager input{width:100%}
+@media (max-width:560px){.board{gap:4px}.cat{min-height:56px;padding:6px 3px}}
+</style>
+
+<div class="wrap">
+ <h1>Своя игра: Проектная робототехника</h1>
+ <p class="sub">6 тем, 30 вопросов и финал</p>
+
+ <section class="panel setup" id="setup">
+  <b>Команды</b>
+  <div class="row">Число команд: <button id="minus">−</button><b id="cnt">3</b><button id="plus">+</button></div>
+  <div class="teams" id="teamInputs"></div>
+  <div class="row modes"><b>Режим ответов:</b>
+   <label><input type="radio" name="mode" value="turn" checked> По очереди: отвечает одна команда, при ошибке право переходит к следующей</label>
+   <label><input type="radio" name="mode" value="write"> Письменно: все команды пишут ответ на листе и показывают одновременно</label>
+   <label><input type="checkbox" id="pen"> Штраф: за неверный ответ баллы вычитаются (как в телеигре)</label></div>
+  <div class="bar"><button class="primary" id="start">Начать игру</button></div>
+  <ul class="rules">
+   <li>Команда выбирает тему и стоимость, ведущий читает вопрос, запускается таймер 30 секунд.</li>
+   <li>Верный ответ добавляет баллы, частично верный даёт половину, за неверный баллы не отнимаются (штраф можно включить перед игрой). Ведущий сам отмечает результат.</li>
+   <li>В трёх скрытых клетках спрятан «Двойной куш»: стоимость вопроса удваивается.</li>
+   <li>В конце играем финал со ставкой. Клавиши: Пробел — показать ответ, Esc — закрыть вопрос.</li>
+  </ul>
+ </section>
+
+ <section id="game" hidden>
+  <div class="sub" id="turnInfo"></div>
+  <div class="board" id="board"></div>
+  <div class="score" id="score"></div>
+  <div class="bar">
+   <button class="primary" id="final">Финальный вопрос</button>
+   <button id="restart">Новая игра</button>
+   <button id="theme">Светлая / тёмная тема</button>
+  </div>
+ </section>
+</div>
+
+<div class="modal" id="modal" hidden><div class="card" id="card"></div></div>
+
+<script>
+const CATS=[
+{n:"Конструктор EV3",q:[
+ ["Порты для подключения датчиков на контроллере EV3 обозначены цифрами. Какими?","Портами входа 1–4."],
+ ["Порты для подключения моторов обозначены буквами. Какими?","Портами выхода A–D."],
+ ["Какой мотор EV3 обычно служит основным приводом колёс?","Большой мотор. Средний мотор нужен для небольших механизмов."],
+ ["Что встроено в моторы EV3 и позволяет измерять, на сколько они повернулись?","Датчик вращения."],
+ ["Назовите цепочку из трёх звеньев, по которой работает автоматическое устройство, например дверь магазина.","Датчик, затем контроллер (программа), затем мотор (исполнитель)."]]},
+{n:"Датчики и алгоритмы",q:[
+ ["Как называется алгоритм, в котором команды выполняются строго одна за другой?","Линейный алгоритм."],
+ ["Назовите три режима работы датчика цвета.","Цвет, отражённый свет, внешний свет (освещённость)."],
+ ["Вы измерили показание датчика цвета на чёрной и на белой поверхности. Как получить пороговое значение?","Обычно берут середину между двумя измерениями, то есть их среднее значение."],
+ ["Как ультразвуковой датчик определяет расстояние до предмета?","Излучает звук и измеряет время, за которое отражённый сигнал вернулся (принцип эха)."],
+ ["Чем цикл с заданным числом повторений отличается от цикла с условием по датчику?","Первый повторяется ровно N раз. Второй работает, пока условие по датчику не выполнится (или пока выполняется)."]]},
+{n:"Отладка и мини-проекты",q:[
+ ["Как называется собственный блок из нескольких блоков, который можно вызывать много раз?","Подпрограмма («Мой блок»)."],
+ ["По каким трём показателям оценивают программу?","Точность, скорость, стабильность."],
+ ["Почему при отладке меняют только один параметр за раз?","Чтобы понять, какое именно изменение повлияло на результат."],
+ ["В «Сумо» у робота три поведения: поиск, атака, граница. Расставьте по приоритету, от самого важного.","Граница (отступление), затем атака, затем поиск."],
+ ["Назовите пять шагов алгоритма отладки по порядку.","1. Воспроизвести проблему\n2. Найти участок программы\n3. Выдвинуть гипотезу\n4. Изменить один параметр\n5. Проверить результат"]]},
+{n:"Растения без почвы",q:[
+ ["Назовите три способа выращивания растений: почвенный, гидропонный и ещё один.","Аэропонный."],
+ ["Где находятся корни при аэропонике и как они получают питание?","Корни находятся в воздухе, в тёмной камере. Раствор подаётся мелкими каплями."],
+ ["Норма удобрения 2 мл на 1 л раствора, объём бака 8 л. Сколько мл концентрата нужно?","2 × 8 = 16 мл."],
+ ["Чем опасен осадок в растворе для аэропонной установки?","Засоряются сопла, раствор перестаёт равномерно орошать корни."],
+ ["Назовите четыре условия, которые нужны растениям для роста.","Вода, свет, воздух, питательные вещества."]]},
+{n:"Умные системы",q:[
+ ["В умной теплице освещённость упала ниже порога. Что должна сделать система?","Включить лампу. Датчик света измерил значение, программа сравнила его с порогом, исполнитель включил свет."],
+ ["Зачем для включения света задают два порога: включить ниже A, выключить выше B, где B больше A?","Чтобы свет не мигал, когда значение датчика колеблется около одного порога."],
+ ["Как по показанию датчика расстояния понять, что уровень раствора в баке низкий?","Чем больше расстояние до поверхности жидкости, тем ниже уровень."],
+ ["Назовите две опасности при автоматической подаче раствора.","Перелив, работа насоса без жидкости, пена и волны мешают датчику (любые две)."],
+ ["Что нужно проверить перед включением насоса гидропонной установки?","Что соединения собраны и герметичны, руки сухие, провода не лежат в воде."]]},
+{n:"Проект и WRO",q:[
+ ["Сколько всего баллов в критериях WRO Future Innovators?","200 баллов."],
+ ["Назовите три группы критериев оценивания WRO Future Innovators и их баллы.","Проект и инновации: 75. Робототехническое решение: 70. Презентация и командный дух: 55."],
+ ["Назовите правила безопасности при работе с паяльником.","Ставить на подставку, не касаться жала, проветривать, после работы выключить и дать остыть. Пайка выполняется учителем или под его контролем."],
+ ["Как проверяют аэропонную установку после сборки?","Тест 10 минут без вмешательства, проверка равномерности орошения, журнал ошибок и исправлений."],
+ ["Как правильно использовать советы ИИ при работе над проектом?","ИИ даёт гипотезы, а не доказательства. Совет проверяют по второму источнику и на практике, личные данные не вводят."]]}
+];
+const FINAL=["Три запуска одной программы «Проехать 1 метр» дали разные результаты. Назовите первый шаг отладки и две возможные причины.","Первый шаг: воспроизвести проблему.\nПричины (любые две): слишком высокая мощность и проскальзывание, разряд батареи, неверный порт или кабель, неверный порог датчика, неточная сборка."];
+const PTS=[100,200,300,400,500];
+let penalty=false,mode='turn',turn=0,teams=[],used={},dbl=new Set(),n=3,cur=null,tid=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function inputs(){const old=[...document.querySelectorAll('#teamInputs input')].map(i=>i.value);
+ $('teamInputs').innerHTML=Array.from({length:n},(_,i)=>`<input value="${esc(old[i]||'Команда '+(i+1))}" aria-label="Название команды ${i+1}">`).join('');$('cnt').textContent=n}
+$('minus').onclick=()=>{n=Math.max(2,n-1);inputs()};
+$('plus').onclick=()=>{n=Math.min(6,n+1);inputs()};
+$('start').onclick=()=>{penalty=$('pen').checked;mode=document.querySelector('input[name=mode]:checked').value;turn=0;teams=[...document.querySelectorAll('#teamInputs input')].map((i,k)=>({name:i.value.trim()||'Команда '+(k+1),pts:0}));
+ used={};dbl=new Set();while(dbl.size<3)dbl.add(Math.floor(Math.random()*6)+'-'+(1+Math.floor(Math.random()*4)));
+ $('setup').hidden=true;$('game').hidden=false;draw()};
+$('restart').onclick=()=>{$('game').hidden=true;$('setup').hidden=false};
+$('theme').onclick=()=>{const r=document.documentElement,d=getComputedStyle(r).colorScheme.includes('dark');r.dataset.theme=d?'light':'dark'};
+$('final').onclick=()=>openFinal();
+
+function draw(){
+ let h=CATS.map(c=>`<div class="cat">${esc(c.n)}</div>`).join('');
+ for(let r=0;r<5;r++)for(let c=0;c<6;c++){const k=c+'-'+r;h+=`<button class="cell" data-k="${k}" ${used[k]?'disabled':''} aria-label="${esc(CATS[c].n)} ${PTS[r]}">${PTS[r]}</button>`}
+ $('board').innerHTML=h;
+ $('turnInfo').innerHTML=mode==='turn'&&teams.length?'Выбирает вопрос: <b>'+esc(teams[turn].name)+'</b>':'';
+ document.querySelectorAll('.cell').forEach(b=>b.onclick=()=>openQ(b.dataset.k));
+ $('score').innerHTML=teams.map((t,i)=>`<div class="team ${mode==='turn'&&i===turn?'turn':''}"><b>${esc(t.name)}</b><div class="pts ${t.pts<0?'neg':''}">${t.pts}</div><div class="adj"><button data-i="${i}" data-d="-100" aria-label="минус 100">−100</button><button data-i="${i}" data-d="100" aria-label="плюс 100">+100</button></div></div>`).join('');
+ document.querySelectorAll('.adj button').forEach(b=>b.onclick=()=>{teams[b.dataset.i].pts+=+b.dataset.d;draw()});
+}
+function stopT(){clearInterval(tid);tid=null}
+function startT(){stopT();let s=30;const el=$('timer');if(!el)return;el.textContent=s;el.classList.remove('low');
+ tid=setInterval(()=>{s--;el.textContent=s;if(s<=5)el.classList.add('low');if(s<=0)stopT()},1000)}
+function show(html){$('card').innerHTML=html;$('modal').hidden=false}
+function close(){stopT();$('modal').hidden=true;cur=null;draw()}
+
+function openQ(k){const [c,r]=k.split('-').map(Number);const [q,a]=CATS[c].q[r];const d=dbl.has(k);const val=PTS[r]*(d?2:1);
+ if(mode==='turn')return openTurn(k,c,r,q,a,d,val);
+ cur={k,a,val,final:false};
+ show(`<div class="meta"><span>${esc(CATS[c].n)} · ${val} баллов ${d?'<span class="badge">ДВОЙНОЙ КУШ ×2</span>':''}</span><span class="timer" id="timer">30</span></div>
+ <div class="q">${esc(q)}</div><p class="hint">Письменный режим: команды записывают ответ на листе и показывают его одновременно по сигналу ведущего.</p><div id="ans" hidden><div class="a">${esc(a)}</div>${awardHTML()}</div>
+ <div class="bar"><button class="primary" id="reveal">Показать ответ</button><button id="again">Таймер заново</button><button id="skip">Закрыть</button></div>`);
+ startT();
+ $('reveal').onclick=reveal;$('again').onclick=startT;$('skip').onclick=()=>{used[k]=1;close()};
+ wire();}
+function openTurn(k,c,r,q,a,d,val){
+ const n=teams.length,order=teams.map((_,i)=>(turn+i)%n);let idx=0,done=false,winner=-1;
+ const finish=()=>{done=true;stopT();render()};
+ const render=()=>{const t=teams[order[idx]];
+  show(`<div class="meta"><span>${esc(CATS[c].n)} · ${val} баллов ${d?'<span class="badge">ДВОЙНОЙ КУШ ×2</span>':''}</span><span class="timer" id="timer">30</span></div>
+  <div class="q">${esc(q)}</div>
+  ${done?`<div class="a">${esc(a)}</div><div class="bar"><button class="primary" id="close">Закрыть вопрос</button></div>`:
+  `<div class="who">Отвечает: ${esc(t.name)}${idx>0?' (перехват)':''}</div><p class="hint">Остальные команды молчат и не подсказывают.</p>
+  <div class="bar"><button class="ok" id="bOk">Верно (+${val})</button><button class="part" id="bPart">Частично (+${val/2})</button><button class="no" id="bNo">Неверно${penalty?' (−'+val+')':''}</button><button id="bPass">Не знаем, передать</button></div>
+  <div class="bar"><button id="reveal">Показать ответ и закончить</button></div>`}`);
+  if(done){$('close').onclick=()=>{used[k]=1;turn=winner>=0?winner:(turn+1)%n;close()};return}
+  const next=()=>{idx++;if(idx>=n)finish();else{render();startT()}};
+  $('bOk').onclick=()=>{teams[order[idx]].pts+=val;winner=order[idx];finish()};
+  $('bPart').onclick=()=>{teams[order[idx]].pts+=val/2;winner=order[idx];finish()};
+  $('bNo').onclick=()=>{if(penalty)teams[order[idx]].pts-=val;next()};
+  $('bPass').onclick=next;$('reveal').onclick=finish;};
+ cur={k,a,val,final:false,onEsc:()=>{used[k]=1;turn=winner>=0?winner:(turn+1)%n}};
+ render();startT();
+}
+function reveal(){stopT();$('ans').hidden=false;$('reveal').hidden=true}
+function awardHTML(){return `<div class="award">${teams.map((t,i)=>`<div class="t"><span>${esc(t.name)}</span><button class="ok" data-i="${i}" data-s="1">Верно</button><button class="part" data-i="${i}" data-s="0.5" title="Половина баллов">Частично</button><button class="no" data-i="${i}" data-s="-1">Неверно</button></div>`).join('')}</div><div class="bar"><button class="primary" id="done">Готово, закрыть вопрос</button></div>`}
+function wire(){document.querySelectorAll('.award button').forEach(b=>b.onclick=()=>{
+  if(cur.final)return;const i=+b.dataset.i,s=+b.dataset.s;
+  teams[i].pts+=(s<0&&!penalty?0:s*cur.val);b.parentElement.querySelectorAll('button').forEach(x=>x.disabled=true);
+  b.parentElement.style.opacity='.75';});
+ const d=$('done');if(d)d.onclick=()=>{if(cur.final){applyFinal()}else{used[cur.k]=1}close()}}
+
+function openFinal(){cur={final:true};
+ show(`<div class="meta"><span>Финал · ставка до всех своих баллов</span><span class="badge">ФИНАЛ</span></div>
+ <div class="q">${esc(FINAL[0])}</div><p class="hint">Команды делают ставку и пишут ответ на листе, не показывая другим.</p>
+ <div class="wager">${teams.map((t,i)=>`<div><label>${esc(t.name)} (${t.pts}) — ставка</label><input type="number" min="0" max="${Math.max(0,t.pts)}" value="0" data-w="${i}"></div>`).join('')}</div>
+ <div id="ans" hidden><div class="a">${esc(FINAL[1])}</div>
+ <div class="award">${teams.map((t,i)=>`<div class="t"><span>${esc(t.name)}</span><label><input type="radio" name="f${i}" value="1"> Верно</label> <label><input type="radio" name="f${i}" value="0.5"> Частично</label> <label><input type="radio" name="f${i}" value="-1" checked> Неверно</label></div>`).join('')}</div>
+ <div class="bar"><button class="primary" id="done">Подвести итоги</button></div></div>
+ <div class="bar"><button class="primary" id="reveal">Показать ответ</button><button id="skip">Закрыть</button></div>`);
+ $('reveal').onclick=()=>{$('ans').hidden=false;$('reveal').hidden=true};$('skip').onclick=close;
+ $('done').onclick=()=>{applyFinal();close();results()}}
+function applyFinal(){teams.forEach((t,i)=>{const w=Math.max(0,Math.min(+document.querySelector(`[data-w="${i}"]`).value||0,Math.max(0,t.pts)));const v=+document.querySelector(`input[name="f${i}"]:checked`).value;t.pts+=Math.round(v*w)})}
+function results(){const s=[...teams].sort((a,b)=>b.pts-a.pts);const top=s[0].pts;
+ cur={final:true};show(`<div class="meta"><span>Итоги игры</span></div><div class="q">Победитель: ${esc(s.filter(t=>t.pts===top).map(t=>t.name).join(', '))}</div>
+ <div class="a">${s.map((t,i)=>`${i+1}. ${esc(t.name)} — ${t.pts}`).join('\n')}</div><div class="bar"><button class="primary" id="x">Закрыть</button></div>`);$('x').onclick=close}
+document.addEventListener('keydown',e=>{if($('modal').hidden)return;if(e.key==='Escape'){if(cur&&cur.onEsc)cur.onEsc();else if(cur&&!cur.final&&cur.k)used[cur.k]=1;close()}
+ else if(e.key===' '&&e.target.tagName!=='INPUT'&&$('reveal')&&!$('reveal').hidden){e.preventDefault();$('reveal').click()}});
+inputs();
+</script>

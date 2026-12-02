@@ -1,0 +1,313 @@
+<title>Игровая лаборатория: робототехника</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@700;800&display=swap">
+<style>
+:root{--bg:#f4f1e8;--panel:#fffdf7;--fg:#1b2b22;--muted:#5d6b62;--tile:#1f5c42;--tile-fg:#ffd23f;--accent:#e0a800;--accent-fg:#1b2b22;--line:#d7d2bf;--ok:#1f7a45;--bad:#b3341f;--okbg:#dff2e4;--badbg:#f8dcd5;--shadow:0 6px 20px rgba(30,40,30,.12)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a14;--panel:#16251c;--fg:#eef2e8;--muted:#9db0a2;--accent:#ffd23f;--line:#2a3d31;--ok:#58c785;--bad:#ff7a63;--okbg:#17402a;--badbg:#4a2118;--shadow:0 6px 20px rgba(0,0,0,.5);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1a14;--panel:#16251c;--fg:#eef2e8;--muted:#9db0a2;--accent:#ffd23f;--line:#2a3d31;--ok:#58c785;--bad:#ff7a63;--okbg:#17402a;--badbg:#4a2118;--shadow:0 6px 20px rgba(0,0,0,.5);color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.5 Inter,system-ui,sans-serif;margin:0;padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font:800 clamp(24px,4vw,38px)/1.1 Montserrat,Inter,sans-serif;margin:0 0 4px}
+h2{font:800 clamp(20px,3vw,28px)/1.2 Montserrat,Inter,sans-serif;margin:0 0 6px}
+.sub{color:var(--muted);margin:0 0 16px}
+.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+button,.btn{font:600 15px Inter,sans-serif;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:10px;padding:9px 14px}
+button.primary{background:var(--accent);color:var(--accent-fg);border-color:transparent}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input,select{font:500 16px Inter,sans-serif;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0}
+.hub{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:left;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:6px;min-width:0}
+.tile:hover{border-color:var(--accent)}
+.tile b{font:800 18px Montserrat,Inter,sans-serif}
+.tile span{color:var(--muted);font-weight:400;font-size:14px}
+.tile i{font-style:normal;font:700 12px Montserrat,sans-serif;color:var(--tile);text-transform:uppercase;letter-spacing:.05em}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tile i{color:var(--accent)}}
+:root[data-theme="dark"] .tile i{color:var(--accent)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,3vw,24px);box-shadow:var(--shadow);margin-bottom:14px}
+.opts{display:grid;gap:8px;margin:12px 0}
+.opt{text-align:left;font-weight:500;padding:12px 14px}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.bad{background:var(--badbg);border-color:var(--bad)}
+.opt.off{opacity:.3;text-decoration:line-through}
+.note{border-left:5px solid var(--accent);background:var(--bg);padding:10px 14px;border-radius:8px;margin:10px 0}
+.note.ok{border-color:var(--ok)}.note.bad{border-color:var(--bad)}
+.code{font:600 15px/1.7 ui-monospace,Menlo,Consolas,monospace;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;white-space:pre-wrap}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.stat{font:800 20px Montserrat,sans-serif;color:var(--ok)}
+.muted{color:var(--muted)}
+.ord{display:grid;gap:6px;margin:12px 0}
+.ord div{display:flex;gap:8px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.ord div span{flex:1;min-width:0;overflow-wrap:anywhere}
+.ord div.ok{background:var(--okbg);border-color:var(--ok)}
+.ord div.bad{background:var(--badbg);border-color:var(--bad)}
+.ord button{padding:4px 10px}
+.ladder{display:grid;gap:3px;margin:0;padding:0;list-style:none;font:700 14px Montserrat,sans-serif}
+.ladder li{padding:4px 10px;border-radius:6px;display:flex;justify-content:space-between;background:var(--bg)}
+.ladder li.cur{background:var(--accent);color:var(--accent-fg)}
+.ladder li.done{color:var(--ok)}
+.ladder li.safe{border:1px dashed var(--muted)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:16px}
+@media (max-width:640px){.two{grid-template-columns:1fr}}
+.flip{min-height:200px;display:flex;align-items:center;justify-content:center;text-align:center;font:700 clamp(20px,4vw,30px)/1.3 Montserrat,Inter,sans-serif;background:var(--tile);color:#fff;border-radius:16px;padding:24px;cursor:pointer;width:100%;border:0}
+.flip.back{background:var(--accent);color:var(--accent-fg);font-weight:600;font-family:Inter,sans-serif}
+.sl{display:grid;grid-template-columns:140px minmax(0,1fr) 50px;gap:10px;align-items:center;margin:6px 0}
+.sl input{padding:0;accent-color:var(--tile)}
+svg{max-width:100%;height:auto;display:block}
+.cmds{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.prog{display:flex;flex-wrap:wrap;gap:6px;min-height:44px;padding:8px;background:var(--bg);border:1px dashed var(--line);border-radius:10px}
+.chip{background:var(--tile);color:#fff;border-radius:8px;padding:6px 10px;font-weight:600;cursor:pointer;border:0}
+.chip.rep{background:#8a5a00}.chip.cur{outline:3px solid var(--accent)}
+.room{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.room i{font-style:normal;padding:4px 12px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font:700 13px Montserrat,sans-serif}
+.room i.done{background:var(--ok);color:#fff;border-color:transparent}.room i.cur{background:var(--accent);color:var(--accent-fg);border-color:transparent}
+</style>
+<div class="wrap">
+ <div class="top"><button id="home" hidden>← Все игры</button><button id="theme">Светлая / тёмная тема</button></div>
+ <div id="stage"></div>
+</div>
+<script>
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const ACT={};
+/* ===== 1. Найди ошибку ===== */
+ACT.err={tag:'Отладка',title:'Найди ошибку в программе',desc:'Программа не работает как надо. Что в ней неверно?',render(root){
+const C=[
+{code:'Моторы B + C, мощность 100 %, 5 оборотов вперёд\nТорможение',sym:'Три запуска одной программы «Проехать 1 метр» дали три разных расстояния.',o:['Слишком высокая мощность: колёса проскальзывают','Колёса не того цвета','В программе нет датчика касания','Нужен звуковой сигнал в конце'],why:'Из урока 2.2: при высокой мощности колёса проскальзывают, результат нестабилен. Пробуют 30, 50, 70 % по 5 запусков и меняют только мощность.'},
+{code:'Двигаться вперёд, пока значение датчика цвета (отражённый свет) больше 5\nОстановка',sym:'На белом поле значение 72, на чёрной линии 8. Робот проезжает линию и не останавливается.',o:['Порог 5 ниже даже значения на чёрном (8), условие всегда выполняется','Датчик цвета нельзя использовать в цикле','Мотор подключён не к тому порту','Линия слишком широкая'],why:'Порог берут между двумя замерами, обычно это середина: (72 + 8) / 2 = 40.'},
+{code:'Большой мотор, порт A, 3 оборота вперёд\n(моторы робота подключены к портам B и C)',sym:'Программа запускается, но робот стоит на месте.',o:['Порт в блоке не совпадает с портами, к которым подключены моторы','Нужно больше оборотов','В программе не хватает блока звука','Батарея слишком заряжена'],why:'Типичная ошибка: неверный порт или кабель. Первый шаг отладки: проверить порты и соединения.'},
+{code:'Двигаться вперёд\nЖдать: расстояние (ультразвуковой датчик) больше 5 см\nОстановка',sym:'Робот должен подъехать к стене и остановиться за 5 см до неё, но останавливается сразу после старта.',o:['Перепутан знак сравнения: нужно «меньше 5 см»','Датчик расстояния измеряет цвет','Нужен цикл на 10 повторений','Мощность слишком мала'],why:'Пока расстояние больше 5 см, робот ещё далеко от стены. Остановиться нужно, когда расстояние станет меньше 5 см.'},
+{code:'Измерить расстояние до поверхности жидкости\nЕсли расстояние меньше 12 см: включить насос\nИначе: выключить насос',sym:'Бак почти полон, а насос продолжает качать, раствор переливается.',o:['Условие перевёрнуто: малое расстояние означает высокий уровень','Насос подключён к датчику','Порог слишком большой для любого бака','Нужно включать свет вместе с насосом'],why:'Из урока 3.4.1: чем больше расстояние до поверхности, тем ниже уровень. Насос нужно включать, когда расстояние больше порога.'},
+{code:'Если освещённость меньше 30: включить лампу\nИначе: выключить лампу',sym:'Когда значение датчика около 30, лампа быстро мигает.',o:['Задан один порог: нужны два (включить ниже A, выключить выше B)','Лампа слишком яркая','Нужен второй датчик касания','Программа выполняется слишком медленно'],why:'Из урока 3.3.2: два порога, B больше A, не дают лампе мигать, когда значение колеблется около одного числа.'},
+{code:'Цикл, 1 повторение:\n  Вперёд 2 оборота\n  Поворот на 90°',sym:'Нужно проехать квадрат, а робот проехал одну сторону и повернул.',o:['Число повторений 1, нужно 4','Поворот должен быть на 45°','Нужно убрать блок «Вперёд»','Датчик цвета выключен'],why:'Квадрат состоит из четырёх одинаковых сторон. Цикл с заданным числом повторений: 4 раза.'}];
+let i=0,score=0,order=shuffle(C.map((_,k)=>k)),answered=false;
+const draw=()=>{if(i>=order.length){root.innerHTML=`<div class="panel"><h2>Готово!</h2><p class="stat">${score} из ${C.length}</p><button class="primary" id="re">Играть ещё раз</button></div>`;$('#re').onclick=()=>{i=0;score=0;order=shuffle(order);draw()};return}
+ const c=C[order[i]],opts=shuffle(c.o.map((t,k)=>({t,ok:k===0})));answered=false;
+ root.innerHTML=`<div class="panel"><div class="muted">Случай ${i+1} из ${C.length} · верно: ${score}</div><h2>Найди ошибку</h2><div class="code">${esc(c.code)}</div><p><b>Что происходит:</b> ${esc(c.sym)}</p><div class="opts">${opts.map((o,k)=>`<button class="opt" data-k="${k}">${esc(o.t)}</button>`).join('')}</div><div id="res"></div></div>`;
+ $$('.opt',root).forEach(b=>b.onclick=()=>{if(answered)return;answered=true;const o=opts[+b.dataset.k];if(o.ok)score++;
+  $$('.opt',root).forEach((x,k)=>{if(opts[k].ok)x.classList.add('ok');else if(x===b)x.classList.add('bad')});
+  $('#res').innerHTML=`<div class="note ${o.ok?'ok':'bad'}"><b>${o.ok?'Верно.':'Не совсем.'}</b> ${esc(c.why)}</div><button class="primary" id="nx">${i+1<order.length?'Дальше':'Результат'}</button>`;$('#nx').onclick=()=>{i++;draw()}});};
+draw()}};
+
+/* ===== 2. Собери по порядку ===== */
+ACT.order={tag:'Алгоритмы',title:'Собери по порядку',desc:'Расставьте шаги в правильном порядке кнопками со стрелками.',render(root){
+const S=[
+{t:'Сборка гидропонной установки',s:['Отверстия в крышке под посадочные места','Отверстия в стаканах для корней','Верхний ящик на нижний, шланг через отверстие','Насос в нижний бак, шланг 10–15 см','Срез шланга под углом 45°, герметизация','Отверстия для подачи и слива, проверка на воде','Расстановка стаканов']},
+{t:'Алгоритм отладки',s:['Воспроизвести проблему','Найти участок программы','Выдвинуть гипотезу','Изменить один параметр','Проверить результат']},
+{t:'Мини-проект «Траектория»',s:['Проанализировать поле','Составить план в таблице: участок, расстояние, обороты, поворот','Написать и запустить первую программу','Провести серию запусков и вести журнал ошибок','Оптимизировать программу','Участвовать в соревновании и заполнить протокол']},
+{t:'Автоматическая подача раствора',s:['Измерить расстояние до поверхности жидкости','Сравнить с порогом','Включить или выключить насос','Повторять цикл, при ошибке подать сигнал']},
+{t:'Подготовка раствора для установки',s:['Прочитать инструкцию производителя','Надеть перчатки','Рассчитать количество: норма на 1 л × объём бака','Отмерить концентрат','Смешать с водой в баке','Закрыть тару и вымыть руки']}];
+let cur=0,list=[],checked=false;
+const start=k=>{cur=k;list=shuffle(S[k].s);if(list.join()===S[k].s.join())list.reverse();checked=false;draw()};
+const draw=()=>{const s=S[cur];
+ root.innerHTML=`<div class="panel"><div class="row"><label>Задание: <select id="sel">${S.map((x,k)=>`<option value="${k}" ${k===cur?'selected':''}>${esc(x.t)}</option>`).join('')}</select></label></div><h2>${esc(s.t)}</h2><p class="muted">Поставьте шаги в верном порядке.</p><div class="ord" id="ord"></div><div class="row"><button class="primary" id="chk">Проверить</button><button id="show">Показать ответ</button><button id="again">Перемешать</button></div><div id="res"></div></div>`;
+ const paint=()=>{$('#ord').innerHTML=list.map((t,k)=>`<div class="${checked?(t===s.s[k]?'ok':'bad'):''}"><b>${k+1}.</b><span>${esc(t)}</span><button data-u="${k}" aria-label="Вверх" ${k?'':'disabled'}>↑</button><button data-d="${k}" aria-label="Вниз" ${k<list.length-1?'':'disabled'}>↓</button></div>`).join('');
+  $$('[data-u]').forEach(b=>b.onclick=()=>{const k=+b.dataset.u;[list[k-1],list[k]]=[list[k],list[k-1]];checked=false;paint();$('#res').innerHTML=''});
+  $$('[data-d]').forEach(b=>b.onclick=()=>{const k=+b.dataset.d;[list[k+1],list[k]]=[list[k],list[k+1]];checked=false;paint();$('#res').innerHTML=''})};
+ paint();
+ $('#sel').onchange=e=>start(+e.target.value);$('#again').onclick=()=>start(cur);
+ $('#chk').onclick=()=>{checked=true;paint();const n=list.filter((t,k)=>t===s.s[k]).length;$('#res').innerHTML=n===list.length?`<div class="note ok"><b>Всё верно!</b> Шагов на своих местах: ${n} из ${list.length}.</div>`:`<div class="note bad">На своих местах ${n} из ${list.length}. Зелёные шаги стоят верно, красные нужно переставить.</div>`};
+ $('#show').onclick=()=>{list=[...s.s];checked=true;paint()}};
+start(0)}};
+/* ===== 3. Кто хочет стать инженером ===== */
+ACT.quiz={tag:'Командная игра',title:'Кто хочет стать инженером',desc:'12 вопросов по нарастающей, подсказки 50:50 и подсказки.',render(root){
+const Q=[
+['Сколько портов для датчиков у контроллера EV3?',['2','4','6','8'],1,'Порты входа обозначены цифрами.'],
+['Какие порты контроллера EV3 предназначены для моторов?',['1–4','A–D','X–Z','5–8'],1,'Они обозначены буквами.'],
+['Какой датчик измеряет расстояние до предмета?',['Касания','Цвета','Ультразвуковой','Вращения'],2,'Он работает по принципу эха.'],
+['Какое из этого НЕ является режимом датчика цвета?',['Цвет','Отражённый свет','Внешний свет','Скорость вращения'],3,'Вспомните три режима из урока 1.6.'],
+['Как называется алгоритм, где команды идут строго одна за другой?',['Циклический','Линейный','Ветвящийся','Рекурсивный'],1,'Пример: вперёд, стоп, сигнал.'],
+['Как называется подпрограмма в среде EV3?',['Мой блок','Большой блок','Блок-схема','Мини-цикл'],0,'Название говорит о том, что блок свой.'],
+['Что НЕ является показателем оценки программы?',['Точность','Скорость','Стабильность','Цвет корпуса'],3,'Показателей три, они описывают результат работы.'],
+['Норма удобрения 2 мл на 1 л, бак 8 л. Сколько мл концентрата?',['10 мл','4 мл','16 мл','8 мл'],2,'Норма умножается на объём.'],
+['При каком способе выращивания корни находятся в воздухе в тёмной камере?',['Почвенный','Гидропоника','Аэропоника','Все перечисленные'],2,'Раствор подаётся мелкими каплями.'],
+['Белое значение датчика цвета 60, чёрное 10. Чему равен порог (середина)?',['25','35','50','70'],1,'Сложите и разделите пополам.'],
+['Уровень раствора определяют датчиком расстояния. Что означает большое расстояние до поверхности?',['Бак полон','Бак пуст или уровень низкий','Датчик сломан','Раствор пенится'],1,'Датчик смотрит сверху вниз.'],
+['Сколько всего баллов в критериях WRO Future Innovators?',['100','150','200','250'],2,'Сумма 75 + 70 + 55.']];
+const L=['100','200','300','500','1 000','2 000','4 000','8 000','16 000','32 000','64 000','1 000 000'];
+let i,used50,usedH,over,hidden,answered,hint,quit;
+const reset=()=>{i=0;used50=false;usedH=false;over=false;hidden=[];answered=false;hint=false;quit=false};
+const safe=()=>i>=10?L[9]:(i>=5?L[4]:'0');
+const draw=()=>{
+ if(over||quit||i>=Q.length){const won=i>=Q.length;const sum=won?L[11]:(quit?(i?L[i-1]:'0'):(over?safe():'0'));
+  root.innerHTML=`<div class="panel"><h2>${won?'Победа! Вы инженер!':quit?'Вы забрали выигрыш':'Игра окончена'}</h2><p class="stat">Выигрыш: ${sum} баллов</p><button class="primary" id="re">Играть снова</button></div>`;$('#re').onclick=()=>{reset();draw()};return}
+ const q=Q[i];
+ root.innerHTML=`<div class="two"><div class="panel"><div class="muted">Вопрос ${i+1} из 12 · цена ${L[i]}</div><h2>${esc(q[0])}</h2><div class="opts">${q[1].map((t,k)=>`<button class="opt ${hidden.includes(k)?'off':''}" data-k="${k}" ${hidden.includes(k)?'disabled':''}>${'АБВГ'[k]}. ${esc(t)}</button>`).join('')}</div>${hint?`<div class="note">Подсказка: ${esc(q[3])}</div>`:''}<div id="res"></div>
+ <div class="row"><button id="l50" ${used50?'disabled':''}>50:50</button><button id="lh" ${usedH?'disabled':''}>Подсказка</button><button id="take" ${i?'':'disabled'}>Забрать ${i?L[i-1]:''}</button></div></div>
+ <div class="panel"><ul class="ladder">${L.map((v,k)=>`<li class="${k===i?'cur':''} ${k<i?'done':''} ${k===4||k===9?'safe':''}"><span>${k+1}</span><span>${v}</span></li>`).reverse().join('')}</ul><p class="muted" style="font-size:13px">Пунктир: несгораемые суммы (после 5-го и 10-го вопросов).</p></div></div>`;
+ $$('.opt',root).forEach(b=>b.onclick=()=>{if(answered)return;answered=true;const k=+b.dataset.k,ok=k===q[2];
+  $$('.opt',root).forEach((x,j)=>{if(j===q[2])x.classList.add('ok');else if(x===b)x.classList.add('bad')});
+  $('#res').innerHTML=`<div class="note ${ok?'ok':'bad'}"><b>${ok?'Верно!':'Неверно.'}</b> Правильный ответ: ${'АБВГ'[q[2]]}. ${esc(q[1][q[2]])}</div><button class="primary" id="nx">${ok?'Дальше':'Закончить'}</button>`;
+  $('#nx').onclick=()=>{answered=false;hidden=[];hint=false;if(ok)i++;else over=true;draw()}});
+ $('#l50').onclick=()=>{used50=true;hidden=shuffle([0,1,2,3].filter(k=>k!==q[2])).slice(0,2);draw()};
+ $('#lh').onclick=()=>{usedH=true;hint=true;draw()};
+ $('#take').onclick=()=>{quit=true;draw()}};
+reset();draw()}};
+
+/* ===== 4. Верю / не верю ===== */
+ACT.tf={tag:'Для класса',title:'Верю / не верю',desc:'Утверждение на экране. Класс голосует, потом объясняет.',render(root){
+const T=[
+['Датчик касания измеряет расстояние до предмета.',false,'Датчик касания определяет, нажат он или нет. Расстояние измеряет ультразвуковой датчик.'],
+['К портам A–D подключают моторы.',true,'Порты A–D выходные, к ним подключают моторы. Датчики подключают к портам 1–4.'],
+['Порог датчика цвета обычно берут между значениями на чёрном и белом, например, в середине.',true,'Например, при 60 и 10 порог равен 35.'],
+['Ультразвуковой датчик определяет расстояние по времени возвращения эха.',true,'Датчик излучает звук и измеряет время возвращения отражённого сигнала.'],
+['При отладке лучше менять сразу все параметры, так быстрее найдём ошибку.',false,'Меняют один параметр, чтобы понять, какое изменение повлияло на результат.'],
+['Подпрограмма позволяет исправить ошибку в одном месте.',true,'Блок вызывается много раз, а исправить его нужно один раз.'],
+['В аэропонике корни находятся в питательном растворе.',false,'Так устроена гидропоника. В аэропонике корни находятся в воздухе, раствор подаётся каплями.'],
+['Раствор для аэропонной установки должен быть без осадка.',true,'Осадок засоряет сопла.'],
+['Паяльник можно оставить включённым без присмотра на несколько минут.',false,'Паяльник ставят на подставку, а после работы выключают и дают остыть.'],
+['Насос включают только после проверки соединений, при сухих руках.',true,'Провода не должны лежать в воде.'],
+['Чем больше расстояние до поверхности жидкости, тем выше уровень раствора.',false,'Наоборот: чем больше расстояние, тем ниже уровень.'],
+['Совету ИИ можно доверять без проверки.',false,'ИИ даёт гипотезы, а не доказательства. Совет проверяют по второму источнику и на практике.'],
+['Максимальный балл по критериям WRO Future Innovators равен 200.',true,'75 + 70 + 55 = 200.'],
+['Большой мотор используют для небольших механизмов, а средний для привода колёс.',false,'Наоборот: большой мотор — основной привод колёс, средний — небольшие механизмы.'],
+['Раствор удобрений можно попробовать на вкус, чтобы проверить его концентрацию.',false,'Раствор не пробуем. Работаем в перчатках и моем руки.'],
+['Два порога (включить ниже A, выключить выше B) помогают, чтобы лампа не мигала.',true,'Условие «B больше A» создаёт зазор, в котором состояние не меняется.']];
+let order,i,score,answered;const start=()=>{order=shuffle(T);i=0;score=0;draw()};
+const draw=()=>{if(i>=order.length){root.innerHTML=`<div class="panel"><h2>Игра окончена</h2><p class="stat">${score} из ${order.length}</p><button class="primary" id="re">Ещё раз</button></div>`;$('#re').onclick=start;return}
+ const t=order[i];answered=false;
+ root.innerHTML=`<div class="panel"><div class="muted">${i+1} из ${order.length} · верно: ${score}</div><h2 style="font-size:clamp(22px,4vw,34px);margin:14px 0">${esc(t[0])}</h2><div class="row"><button class="primary" data-v="1" style="flex:1;padding:16px">Верю</button><button data-v="0" style="flex:1;padding:16px">Не верю</button></div><div id="res"></div></div>`;
+ $$('[data-v]',root).forEach(b=>b.onclick=()=>{if(answered)return;answered=true;const ok=(b.dataset.v==='1')===t[1];if(ok)score++;
+  $('#res').innerHTML=`<div class="note ${ok?'ok':'bad'}"><b>${t[1]?'Это правда.':'Это неправда.'}</b> ${esc(t[2])}</div><button class="primary" id="nx">Дальше</button>`;$('#nx').onclick=()=>{i++;draw()}})};
+start()}};
+/* ===== 5. Тренажёр порога ===== */
+ACT.thr={tag:'Датчик цвета',title:'Тренажёр порога датчика',desc:'Подберите порог так, чтобы робот не путал чёрное и белое.',render(root){
+let B=10,W=60,T=14,seed=7;
+const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+let pts=[];const gen=()=>{seed=Math.floor(Math.random()*1e6)+1;pts=[];for(let k=0;k<12;k++)pts.push({c:'b',n:(rnd()-.5)*16});for(let k=0;k<12;k++)pts.push({c:'w',n:(rnd()-.5)*16});};
+gen();
+const draw=()=>{const cl=v=>Math.max(0,Math.min(100,v));let err=0;
+ const dots=pts.map((p,k)=>{const v=cl((p.c==='b'?B:W)+p.n);const read=v>T?'w':'b';const bad=read!==p.c;if(bad)err++;
+  const x=30+v*7.4,y=p.c==='b'?70+(k%6)*14:200+(k%6)*14;
+  return `<circle cx="${x}" cy="${y}" r="7" fill="${p.c==='b'?'#222':'#fff'}" stroke="${bad?'#e03a20':'#888'}" stroke-width="${bad?3.5:1.5}"/>`}).join('');
+ const tx=30+T*7.4;
+ root.innerHTML=`<div class="panel"><h2>Тренажёр порога</h2><p class="muted">Каждая точка — один замер датчика цвета в режиме отражённого света. Замеры немного «шумят». Робот считает всё выше порога белым, а ниже чёрным. Красным обведены ошибки.</p>
+ <svg viewBox="0 0 800 300" role="img" aria-label="Замеры датчика и порог"><rect x="0" y="0" width="800" height="300" rx="12" fill="var(--bg)"/>
+ <text x="770" y="50" text-anchor="end" fill="var(--muted)" font-size="15">Чёрная поверхность</text><text x="770" y="180" text-anchor="end" fill="var(--muted)" font-size="15">Белая поверхность</text>${dots}
+ <line x1="${tx}" x2="${tx}" y1="20" y2="285" stroke="#e0a800" stroke-width="4"/><text x="${Math.min(tx+8,690)}" y="34" fill="var(--fg)" font-size="15" font-weight="700">порог ${T}</text>
+ <line x1="30" x2="770" y1="290" y2="290" stroke="var(--muted)"/><text x="30" y="298" fill="var(--muted)" font-size="11">0</text><text x="755" y="298" fill="var(--muted)" font-size="11">100</text></svg>
+ <div class="sl"><label>Чёрное: ${B}</label><input type="range" min="0" max="40" value="${B}" id="sb"><span></span></div>
+ <div class="sl"><label>Белое: ${W}</label><input type="range" min="45" max="100" value="${W}" id="sw"><span></span></div>
+ <div class="sl"><label>Порог: ${T}</label><input type="range" min="0" max="100" value="${T}" id="st"><span></span></div>
+ <p class="${err?'':'stat'}"><b>Ошибок: ${err} из ${pts.length}</b></p>
+ ${err===0?'<div class="note ok"><b>Робот не ошибается.</b> Обратите внимание: порог лежит между двумя группами точек. Середина — (чёрное + белое) / 2 = '+(B+W)/2+'.</div>':'<div class="note bad">Если порог внутри группы точек, робот путает поверхности. Если ниже чёрного или выше белого, условие либо всегда, либо никогда не выполняется.</div>'}
+ <div class="row"><button class="primary" id="mid">Взять середину (${(B+W)/2})</button><button id="gn">Новые замеры</button></div></div>`;
+ $('#sb').oninput=e=>{B=+e.target.value;draw()};$('#sw').oninput=e=>{W=+e.target.value;draw()};$('#st').oninput=e=>{T=+e.target.value;draw()};
+ $('#mid').onclick=()=>{T=Math.round((B+W)/2);draw()};$('#gn').onclick=()=>{gen();draw()}};
+draw()}};
+
+/* ===== 6. Калькулятор раствора ===== */
+ACT.mix={tag:'Практика',title:'Калькулятор раствора',desc:'Расчёт концентрата по норме производителя и тренировочные задачи.',render(root){
+const fmt=x=>String(Math.round(x*100)/100).replace('.',',');
+const num=s=>parseFloat(String(s).replace(',','.'));
+let tasks=[],ti=0,score=0;
+const gen=()=>{tasks=[];const N=[1,1.5,2,2.5,3,4,5],V=[4,5,6,8,10,12,15,20];for(let k=0;k<5;k++){const n=N[Math.floor(Math.random()*N.length)],v=V[Math.floor(Math.random()*V.length)];tasks.push({n,v})}ti=0;score=0};
+gen();
+const draw=()=>{
+ const t=tasks[ti];
+ root.innerHTML=`<div class="panel"><h2>Калькулятор раствора</h2><p class="muted">Норму берите из инструкции производителя удобрения. Здесь только арифметика: количество концентрата = норма на 1 л × объём бака.</p>
+ <div class="row"><label>Норма, мл на 1 л <input id="n" inputmode="decimal" value="2" size="5"></label><label>Объём бака, л <input id="v" inputmode="decimal" value="8" size="5"></label></div>
+ <p class="stat" id="out"></p>
+ <div class="note">Безопасность: работаем в перчатках, раствор не пробуем, концентраты не смешиваем между собой, тару закрываем, руки моем.</div></div>
+ <div class="panel"><h2>Тренировка</h2>${ti<tasks.length?`<div class="muted">Задача ${ti+1} из ${tasks.length} · верно: ${score}</div><p style="font-size:20px">Норма ${fmt(t.n)} мл на 1 л, объём бака ${t.v} л. Сколько мл концентрата нужно?</p><div class="row"><input id="ans" inputmode="decimal" size="8" aria-label="Ответ в мл"> мл <button class="primary" id="chk">Проверить</button></div><div id="res"></div>`:`<p class="stat">Результат: ${score} из ${tasks.length}</p><button class="primary" id="re">Новые задачи</button>`}</div>`;
+ const calc=()=>{const n=num($('#n').value),v=num($('#v').value);$('#out').textContent=(n>=0&&v>=0)?`Нужно ${fmt(n*v)} мл концентрата (${fmt(n)} × ${fmt(v)})`:'Введите числа'};
+ $('#n').oninput=calc;$('#v').oninput=calc;calc();
+ if(ti>=tasks.length){$('#re').onclick=()=>{gen();draw()};return}
+ $('#chk').onclick=()=>{const a=num($('#ans').value),r=t.n*t.v,ok=Math.abs(a-r)<1e-9;if(ok)score++;
+  $('#res').innerHTML=`<div class="note ${ok?'ok':'bad'}"><b>${ok?'Верно!':'Неверно.'}</b> ${fmt(t.n)} × ${t.v} = ${fmt(r)} мл.</div><button class="primary" id="nx">Дальше</button>`;$('#chk').disabled=true;$('#nx').onclick=()=>{ti++;draw()}}};
+draw()}};
+/* ===== 7. Симулятор траектории ===== */
+ACT.sim={tag:'Программирование',title:'Симулятор траектории',desc:'Составьте программу из блоков и проведите робота к цели.',render(root){
+const LV=[
+{n:'Прямо',w:6,h:3,s:[0,1],d:1,t:[4,1],walls:[],lim:9,hint:'Можно использовать повтор.'},
+{n:'Поворот',w:5,h:5,s:[0,0],d:1,t:[3,3],walls:[],lim:9,hint:'Вправо относительно робота: если он смотрит направо, то после поворота вправо смотрит вниз.'},
+{n:'Обход препятствия',w:6,h:5,s:[0,4],d:1,t:[4,4],walls:[[2,4],[2,3]],lim:12,hint:'Поднимитесь выше стены, проедьте вдоль неё и вернитесь вниз.'},
+{n:'Ступеньки',w:5,h:5,s:[0,0],d:1,t:[4,4],walls:[],lim:6,hint:'Лимит 6 блоков: шаги ступеньки повторяются, нужен повтор.'},
+{n:'Лабиринт',w:6,h:5,s:[0,0],d:1,t:[5,4],walls:[[3,0],[3,1],[3,2],[1,2],[1,3],[1,4]],lim:10,hint:'Сначала вправо на 2 клетки, потом вниз до конца, потом вправо.'}];
+const DIR=[[0,-1],[1,0],[0,1],[-1,0]],NAME=['↑','→','↓','←'];
+let li=0,prog=[],run=null,msg='',pos=null,step=-1;
+const cost=p=>p.length;
+const parse=p=>{const st=[{c:[]}];for(const b of p){if(b.k==='rep')st.push({n:b.n,c:[]});else if(b.k==='end'){if(st.length>1){const x=st.pop();st[st.length-1].c.push({k:'rep',n:x.n,c:x.c})}}else st[st.length-1].c.push(b)}while(st.length>1){const x=st.pop();st[st.length-1].c.push({k:'rep',n:x.n,c:x.c})}return st[0].c};
+const flat=(a,out=[])=>{for(const b of a){if(b.k==='rep'){for(let i=0;i<b.n;i++)flat(b.c,out)}else out.push(b.k)}return out};
+const simulate=lv=>{const cmds=flat(parse(prog));let [x,y]=lv.s,d=lv.d;const tr=[[x,y,d,'']];
+ for(const c of cmds){if(c==='F'){const nx=x+DIR[d][0],ny=y+DIR[d][1];if(nx<0||ny<0||nx>=lv.w||ny>=lv.h||lv.walls.some(w=>w[0]===nx&&w[1]===ny)){tr.push([x,y,d,'Врезался']);return{tr,ok:false,why:'Робот врезался в препятствие или в край поля.'}}x=nx;y=ny}else if(c==='L')d=(d+3)%4;else d=(d+1)%4;tr.push([x,y,d,''])}
+ const ok=x===lv.t[0]&&y===lv.t[1];return{tr,ok,why:ok?'':'Робот остановился не на цели.'}};
+const svg=(lv,p)=>{const S=56,W=lv.w*S,H=lv.h*S;let g='';
+ for(let i=0;i<lv.w;i++)for(let j=0;j<lv.h;j++)g+=`<rect x="${i*S}" y="${j*S}" width="${S}" height="${S}" fill="none" stroke="var(--line)"/>`;
+ lv.walls.forEach(w=>g+=`<rect x="${w[0]*S+2}" y="${w[1]*S+2}" width="${S-4}" height="${S-4}" rx="6" fill="#7a5a3a"/>`);
+ g+=`<rect x="${lv.t[0]*S+6}" y="${lv.t[1]*S+6}" width="${S-12}" height="${S-12}" rx="8" fill="none" stroke="#2fa35a" stroke-width="4" stroke-dasharray="6 4"/><text x="${lv.t[0]*S+S/2}" y="${lv.t[1]*S+S/2+7}" text-anchor="middle" font-size="22" fill="#2fa35a">★</text>`;
+ const [x,y,d]=p;g+=`<g transform="translate(${x*S+S/2} ${y*S+S/2}) rotate(${d*90})"><polygon points="0,-20 15,16 -15,16" fill="#ffd23f" stroke="#1b2b22" stroke-width="3"/></g>`;
+ return `<svg viewBox="0 0 ${W} ${H}" style="max-width:${Math.min(W,560)}px;background:var(--bg);border-radius:10px" role="img" aria-label="Поле">${g}</svg>`};
+const draw=()=>{const lv=LV[li];const p0=pos||[lv.s[0],lv.s[1],lv.d];
+ root.innerHTML=`<div class="panel"><div class="row">${LV.map((l,k)=>`<button data-l="${k}" class="${k===li?'primary':''}">${k+1}. ${l.n}</button>`).join('')}</div>
+ <h2 style="margin-top:12px">Уровень ${li+1}: ${esc(lv.n)}</h2><p class="muted">Робот (жёлтый треугольник) смотрит туда, куда направлен острый конец. ★ — цель. Блоков не больше ${lv.lim}, считаются все блоки, включая «Повтор» и «Конец».</p>
+ ${svg(lv,p0)}
+ <div class="cmds"><button data-a="F">Вперёд на клетку</button><button data-a="L">Налево</button><button data-a="R">Направо</button><button data-a="rep2">Повтор ×2</button><button data-a="rep3">Повтор ×3</button><button data-a="rep4">Повтор ×4</button><button data-a="end">Конец повтора</button></div>
+ <div class="prog" id="prog">${prog.length?prog.map((b,k)=>`<button class="chip ${b.k==='rep'||b.k==='end'?'rep':''} ${k===step?'cur':''}" data-r="${k}" title="Убрать блок">${b.k==='F'?'Вперёд':b.k==='L'?'Налево':b.k==='R'?'Направо':b.k==='rep'?'Повтор ×'+b.n:'Конец'}</button>`).join(''):'<span class="muted">Нажимайте кнопки выше, чтобы добавить блоки. Нажатие на блок убирает его.</span>'}</div>
+ <p class="${cost(prog)>lv.lim?'':'muted'}">Блоков: ${cost(prog)} из ${lv.lim}</p>
+ <div class="row"><button class="primary" id="run" ${cost(prog)>lv.lim||!prog.length?'disabled':''}>Запустить</button><button id="clr">Очистить</button><button id="hint">Подсказка</button></div>
+ <div id="res">${msg}</div></div>`;
+ $$('[data-l]').forEach(b=>b.onclick=()=>{li=+b.dataset.l;prog=[];pos=null;msg='';step=-1;draw()});
+ $$('[data-a]').forEach(b=>b.onclick=()=>{if(run)return;const a=b.dataset.a;prog.push(a.startsWith('rep')?{k:'rep',n:+a.slice(3)}:{k:a});pos=null;msg='';step=-1;draw()});
+ $$('[data-r]').forEach(b=>b.onclick=()=>{if(run)return;prog.splice(+b.dataset.r,1);pos=null;msg='';step=-1;draw()});
+ $('#clr').onclick=()=>{if(run)return;prog=[];pos=null;msg='';step=-1;draw()};
+ $('#hint').onclick=()=>{$('#res').innerHTML=`<div class="note">${esc(lv.hint)}</div>`};
+ $('#run').onclick=()=>{if(run)return;const r=simulate(lv);let k=0;run=setInterval(()=>{pos=r.tr[k];k++;if(k>=r.tr.length){clearInterval(run);run=null;msg=r.ok?'<div class="note ok"><b>Цель достигнута!</b> '+(li<LV.length-1?'Переходите к следующему уровню.':'Все уровни пройдены.')+'</div>':'<div class="note bad"><b>Не получилось.</b> '+esc(r.why)+' Исправьте программу и запустите снова.</div>'}draw()},350)}};
+draw()}};
+
+/* ===== 8. Карточки ===== */
+ACT.cards={tag:'Повторение',title:'Карточки для повторения',desc:'Термины и правила курса: переверните карточку и оцените себя.',render(root){
+const K=[['Порты входа EV3','Порты 1–4. К ним подключают датчики.'],['Порты выхода EV3','Порты A–D. К ним подключают моторы.'],['Большой мотор','Основной привод колёс.'],['Средний мотор','Небольшие механизмы.'],['Датчик вращения','Встроен в моторы, измеряет, на сколько они повернулись.'],['Датчик касания','Определяет, нажат он или нет.'],['Датчик цвета','Режимы: цвет, отражённый свет, внешний свет.'],['Ультразвуковой датчик','Измеряет расстояние по времени возвращения эха.'],['Алгоритм','Последовательность действий для решения задачи.'],['Линейный алгоритм','Команды выполняются строго одна за другой.'],['Условие «если — иначе»','Выбор действия в зависимости от условия.'],['Порог датчика цвета','Значение, разделяющее чёрное и белое. Обычно берут середину между двумя замерами.'],['Цикл','Повторение действий заданное число раз или по условию датчика.'],['Подпрограмма («Мой блок»)','Именованный фрагмент программы, который можно вызывать много раз.'],['Точность','Насколько результат близок к цели.'],['Стабильность','Повторяется ли результат от запуска к запуску.'],['Отладка','Поиск и исправление ошибок. Меняем один параметр за раз.'],['Гидропоника','Корни растений находятся в питательном растворе.'],['Аэропоника','Корни в воздухе, в тёмной камере. Раствор подаётся мелкими каплями.'],['Макроэлементы','Азот, фосфор, калий, кальций, магний, сера.'],['Микроэлементы','Железо, марганец, цинк, медь, бор, молибден.'],['pH','Кислотность раствора.'],['Электропроводность раствора','Показывает общую концентрацию солей.'],['Два порога у лампы','Включить ниже A, выключить выше B (B больше A). Лампа не мигает.'],['Уровень по датчику расстояния','Чем больше расстояние до поверхности, тем ниже уровень.'],['WRO Future Innovators','Всего 200 баллов.'],['Проект и инновации','75 баллов.'],['Робототехническое решение','70 баллов.'],['Презентация и командный дух','55 баллов.'],['Правила работы с паяльником','Ставить на подставку, не касаться жала, проветривать, после работы выключить и дать остыть. Пайка — учитель или под его контролем.']];
+let q,back,known,again;const start=()=>{q=shuffle(K);back=false;known=0;again=0;draw()};
+const draw=()=>{if(!q.length){root.innerHTML=`<div class="panel"><h2>Колода пройдена</h2><p class="stat">Знаю сразу: ${known} · повторялось: ${again}</p><button class="primary" id="re">Заново</button></div>`;$('#re').onclick=start;return}
+ const c=q[0];root.innerHTML=`<div class="panel"><div class="muted">Осталось карточек: ${q.length}</div><button class="flip ${back?'back':''}" id="fl" aria-label="Перевернуть карточку">${esc(back?c[1]:c[0])}</button><p class="muted" style="text-align:center">${back?'':'Нажмите на карточку, чтобы увидеть ответ'}</p>${back?'<div class="row" style="justify-content:center"><button class="primary" id="kn">Знаю</button><button id="ag">Повторить позже</button></div>':''}</div>`;
+ $('#fl').onclick=()=>{back=!back;draw()};
+ if(back){$('#kn').onclick=()=>{q.shift();known++;back=false;draw()};$('#ag').onclick=()=>{q.push(q.shift());again++;back=false;draw()}}};
+start()}};
+/* ===== 9. Тест ===== */
+ACT.test={tag:'Проверка',title:'Тест с автопроверкой',desc:'Тесты из дидактических материалов по разделам с разбором ошибок.',render(root){
+const TESTS=[{"name":"Раздел 1. Основы робототехнического конструирования и программирования","title":"Раздел 1. Основы робототехнического конструирования и программирования","qs":[{"q":"Что из перечисленного НЕ является датчиком в наборе LEGO EV3?","o":["Датчик касания","Датчик цвета","Большой мотор","Ультразвуковой датчик"],"a":2,"why":"Мотор — исполнительный механизм."},{"q":"К портам A–D контроллера EV3 подключают:","o":["Датчики","Моторы","Только компьютер","Только зарядное устройство"],"a":1,"why":"Выходные порты — для моторов, входные 1–4 — для датчиков."},{"q":"Длина окружности колеса диаметром 5 см (π ≈ 3,14) равна примерно:","o":["7,85 см","15,7 см","31,4 см","25 см"],"a":1,"why":"C = π · d = 3,14 · 5 = 15,7 см."},{"q":"Линейный алгоритм — это:","o":["Алгоритм с проверкой условий","Последовательность команд, выполняемых одна за другой","Алгоритм с повторениями","Алгоритм без команд"],"a":1},{"q":"Сколько состояний у датчика касания?","o":["Одно","Два","Три","Бесконечно много"],"a":1,"why":"Нажат / не нажат."},{"q":"Пороговое значение для датчика цвета (белое = 60, чёрное = 10) равно:","o":["25","35","50","70"],"a":1,"why":"(60 + 10) / 2 = 35."},{"q":"Ультразвуковой датчик определяет расстояние по:","o":["Цвету предмета","Времени возвращения эха","Силе нажатия","Температуре"],"a":1},{"q":"Условный оператор «если — иначе» позволяет:","o":["Повторять действия","Выбирать действие в зависимости от условия","Выключать питание","Подключать датчик"],"a":1},{"q":"Какой цикл нужен, чтобы выполнить действие ровно 4 раза?","o":["Бесконечный","С заданным числом повторений","Только по времени","Цикл не нужен"],"a":1},{"q":"Какое правило ТБ правильное?","o":["Выдёргивать кабель за провод","Сообщать учителю о неисправности","Включать оборудование без разрешения","Есть за рабочим местом"],"a":1}]},{"name":"Раздел 2. Алгоритмизация и мини-проекты","title":"Раздел 2. Алгоритмизация и мини-проекты","qs":[{"q":"Подпрограмма — это:","o":["Любой блок датчика","Именованный фрагмент программы, который можно вызывать многократно","Новый мотор","Программа для компьютера"],"a":1},{"q":"Что НЕ относится к преимуществам подпрограмм?","o":["Повторное использование кода","Лучшая читаемость","Исправление ошибки в одном месте","Увеличение числа повторяющихся блоков"],"a":3},{"q":"Какой показатель описывает, насколько повторяем результат при нескольких запусках?","o":["Скорость","Стабильность","Мощность","Масса"],"a":1},{"q":"Что нужно делать при отладке программы?","o":["Менять сразу все параметры","Менять один параметр и проверять результат","Не проверять результат","Удалить всё и начать заново"],"a":1},{"q":"Что нужно делать с советом ИИ по улучшению программы?","o":["Принимать без проверки","Проверять на роботе и принимать решение самостоятельно","Игнорировать всегда","Передавать личные данные"],"a":1},{"q":"Робот проскальзывает на старте. Вероятная причина:","o":["Слишком высокая мощность","Слишком низкая мощность","Неверный датчик расстояния","Заряженная батарея"],"a":0},{"q":"В Кегельринге для определения границы ринга обычно используют:","o":["Датчик касания","Датчик цвета","Гироскопический датчик","Кнопку контроллера"],"a":1},{"q":"В программе «Сумо» наивысший приоритет обычно имеет:","o":["Поиск","Атака","Избегание границы","Сигнал победы"],"a":2},{"q":"Длина окружности колеса равна 18 см. За 3 оборота робот проедет примерно:","o":["6 см","18 см","54 см","72 см"],"a":2,"why":"3 · 18 = 54 см."},{"q":"Какая запись в журнале тестирования наиболее полезна?","o":["«Не работает»","«Запуск 3: отклонение 6 см вправо; уменьшили мощность до 40 %»","«Всё хорошо»","«Робот плохой»"],"a":1}]},{"name":"Раздел 3. Инженерные STEAM-проекты","title":"Раздел 3. Инженерные STEAM-проекты","qs":[{"q":"Какой способ выращивания растений предполагает, что корни находятся в воздухе и периодически орошаются раствором?","o":["Почвенный","Гидропоника","Аэропоника","Грунтовый"],"a":2},{"q":"Какой этап MYP Design Cycle включает сборку модели и программирование?","o":["Inquiring and Analyzing","Developing Ideas","Creating the Solution","Evaluating"],"a":2},{"q":"Назовите последовательность модели 5E:","o":["Engage, Explore, Explain, Elaborate, Evaluate","Explore, Engage, Evaluate, Explain, Elaborate","Elaborate, Explain, Engage, Explore, Evaluate","Evaluate, Explain, Explore, Engage, Elaborate"],"a":0},{"q":"К макроэлементам питания растений относится:","o":["Железо","Азот","Бор","Молибден"],"a":1},{"q":"Норма концентрата — 2 мл на 1 л. Сколько нужно на 7 л?","o":["7 мл","9 мл","14 мл","21 мл"],"a":2,"why":"2 · 7 = 14 мл."},{"q":"Что нужно сделать, прежде чем включать насос рядом с водой?","o":["Ничего","Проверить соединения и убедиться, что руки и провода сухие","Налить воды на пол","Снять защитные очки"],"a":1},{"q":"Модель IPO означает:","o":["Idea – Plan – Output","Input – Process – Output","Inquiry – Process – Outcome","Input – Plan – Operation"],"a":1},{"q":"Для чего в системе климат-контроля нужны два порога включения и выключения?","o":["Чтобы увеличить мощность","Чтобы избежать частых включений вблизи порога («дребезга»)","Чтобы отключить датчик","Чтобы подключить насос"],"a":1},{"q":"Чем больше расстояние от датчика до поверхности жидкости, тем:","o":["Выше уровень жидкости","Ниже уровень жидкости","Больше концентрация","Меньше температура"],"a":1},{"q":"Какой этап цикла Колба соответствует фразе «Мы приготовили раствор и запустили установку»?","o":["Наблюдение","Конкретный опыт","Анализ и выводы","Применение"],"a":1}]},{"name":"Раздел 4. Подготовка проектов","title":"Раздел 4. Подготовка проектов","qs":[{"q":"Максимальное количество баллов по критериям WRO Future Innovators (Junior) равно:","o":["100","150","200","250"],"a":2},{"q":"Сколько баллов в группе «Проект и инновации»?","o":["55","70","75","90"],"a":2},{"q":"Сколько баллов в группе «Презентация и командный дух»?","o":["55","60","70","75"],"a":0},{"q":"WBS — это:","o":["Разбиение проекта на задачи","Тип датчика","Язык программирования","Правило безопасности"],"a":0},{"q":"TASC — это:","o":["Способ окраски деталей","Метод анализа альтернатив и принятия решений","Форма самооценки","Тип соревнований"],"a":1},{"q":"Какая последовательность соответствует Product Pitching?","o":["Демонстрация → вывод → проблема","Проблема → решение → преимущества → целевая аудитория → демонстрация","Преимущества → проблема → решение","Решение → проблема"],"a":1},{"q":"Что необходимо сделать, прежде чем участвовать в WRO?","o":["Ничего","Проверить актуальный регламент и тему сезона","Выбрать любую тему без проверки","Игнорировать правила"],"a":1},{"q":"Какая запись в журнале тестирования проекта корректна?","o":["«Всё хорошо»","«Запуск 2: потеря 3 см; изменили порог; повторили, результат 1 см»","«Не знаем»","«Робот плохой»"],"a":1},{"q":"Какой этап цикла Колба соответствует фразе «Почему это произошло?»","o":["Конкретный опыт","Рефлексивное наблюдение / формирование выводов","Применение","Сборка"],"a":1},{"q":"Какая цель сформулирована по принципу SMART?","o":["Хочу стать лучше","К 1 марта подготовить проект и принять участие в школьном конкурсе","Когда-нибудь пойду на конкурс","Надо что-то сделать"],"a":1}]}];
+let sec=0,items=[],done=false;
+const start=k=>{sec=k;done=false;items=TESTS[k].qs.map(q=>({q,o:shuffle(q.o.map((t,i)=>({t,ok:i===q.a}))),ch:-1}));draw()};
+const draw=()=>{const T=TESTS[sec];const right=items.filter(x=>x.ch>=0&&x.o[x.ch].ok).length;
+ root.innerHTML=`<div class="panel"><label>Раздел: <select id="sel">${TESTS.map((t,k)=>`<option value="${k}" ${k===sec?'selected':''}>${esc(t.name)}</option>`).join('')}</select></label><h2 style="margin-top:12px">${esc(T.title)}</h2>
+ ${items.map((x,i)=>`<div class="panel" style="box-shadow:none"><b>${i+1}. ${esc(x.q.q)}</b><div class="opts">${x.o.map((o,k)=>`<button class="opt ${done?(o.ok?'ok':(x.ch===k?'bad':'')):(x.ch===k?'ok':'')}" data-i="${i}" data-k="${k}">${esc(o.t)}</button>`).join('')}</div>${done&&x.q.why?`<div class="note">${esc(x.q.why)}</div>`:''}</div>`).join('')}
+ ${done?`<div class="note ${right>=items.length*.7?'ok':'bad'}"><b>Результат: ${right} из ${items.length} (${Math.round(right/items.length*100)} %)</b>. Зелёным показан правильный ответ, красным ваш неверный выбор.</div><button class="primary" id="re">Пройти ещё раз</button>`:`<button class="primary" id="chk" ${items.some(x=>x.ch<0)?'disabled':''}>Проверить</button> <span class="muted">Отвечено: ${items.filter(x=>x.ch>=0).length} из ${items.length}</span>`}</div>`;
+ $('#sel').onchange=e=>start(+e.target.value);
+ if(!done)$$('.opt',root).forEach(b=>b.onclick=()=>{items[+b.dataset.i].ch=+b.dataset.k;const y=scrollY;draw();scrollTo(0,y)});
+ if(done)$('#re').onclick=()=>start(sec);else $('#chk').onclick=()=>{done=true;draw();scrollTo(0,0)}};
+start(0)}};
+
+/* ===== 10. Квест ===== */
+ACT.quest={tag:'Квест',title:'Квест «Умная теплица»',desc:'Пять комнат с заданиями. Ответы складываются в код сейфа.',render(root){
+const R=[
+{n:'Лаборатория',q:'Сколько входных портов для датчиков у контроллера EV3?',a:[4],h:'Порты входа обозначены цифрами 1–4.'},
+{n:'Склад удобрений',q:'Норма концентрата 2 мл на 1 л. В баке 8 л раствора. Сколько мл концентрата нужно отмерить?',a:[16],h:'Умножьте норму на объём.'},
+{n:'Зал судей',q:'Какое максимальное число баллов можно получить по критериям WRO Future Innovators?',a:[200],h:'Сложите 75, 70 и 55.'},
+{n:'Мастерская отладки',q:'Из скольких шагов состоит алгоритм отладки программы?',a:[5],h:'Воспроизвести, найти участок, выдвинуть гипотезу, изменить один параметр, проверить.'},
+{n:'Арена «Сумо»',q:'У робота три поведения: 1 — поиск, 2 — атака, 3 — граница ринга. Номер поведения с самым высоким приоритетом?',a:[3],h:'Если робот видит границу, он должен отступить.'}];
+const CODE=R.reduce((s,r)=>s+r.a[0],0);
+let k=0,hints=0,fin=false,won=false,msg='';
+const draw=()=>{
+ const head=`<div class="room">${R.map((r,i)=>`<i class="${i<k?'done':i===k&&!fin?'cur':''}">${i+1}</i>`).join('')}<i class="${fin?'cur':''}">Сейф</i></div>`;
+ if(won){root.innerHTML=`<div class="panel">${head}<h2>Теплица разблокирована!</h2><p class="stat">Код ${CODE} подошёл. Использовано подсказок: ${hints}.</p><button class="primary" id="re">Пройти заново</button></div>`;$('#re').onclick=()=>{k=0;hints=0;fin=false;won=false;msg='';draw()};return}
+ if(fin){root.innerHTML=`<div class="panel">${head}<h2>Сейф</h2><p>Система управления теплицей защищена кодом. Сложите ответы всех пяти комнат: <b>${R.map(r=>r.a[0]).join(' + ')}</b></p><div class="row"><input id="ans" inputmode="numeric" size="8" aria-label="Код"><button class="primary" id="go">Открыть</button></div>${msg}</div>`;
+  $('#go').onclick=()=>{if(+$('#ans').value.replace(/\s/g,'')===CODE){won=true;draw()}else{msg='<div class="note bad">Код не подошёл. Проверьте, нет ли ошибки в ответах комнат.</div>';draw()}};return}
+ const r=R[k];
+ root.innerHTML=`<div class="panel">${head}<h2>Комната ${k+1}: ${esc(r.n)}</h2>${k===0?'<div class="note">Умная теплица заблокирована. Пройдите пять комнат: ответ каждой комнаты — число. В конце их нужно сложить и ввести код в сейф.</div>':''}<p style="font-size:19px">${esc(r.q)}</p><div class="row"><input id="ans" inputmode="numeric" size="8" aria-label="Ответ"><button class="primary" id="go">Ответить</button><button id="hint">Подсказка</button></div><div id="res">${msg}</div></div>`;
+ $('#go').onclick=()=>{const v=parseFloat($('#ans').value.replace(',','.'));if(r.a.includes(v)){k++;msg='';if(k>=R.length)fin=true;draw()}else{msg='<div class="note bad">Неверно. Подумайте ещё.</div>';$('#res').innerHTML=msg}};
+ $('#ans').onkeydown=e=>{if(e.key==='Enter')$('#go').click()};
+ $('#hint').onclick=()=>{hints++;$('#res').innerHTML=`<div class="note">${esc(r.h)}</div>`}};
+draw()}};
+const HUB=['err','order','quiz','tf','thr','mix','sim','cards','test','quest'];
+const stage=$('#stage');
+const route=()=>{const id=location.hash.slice(1);stage.innerHTML='';
+ if(ACT[id]){$('#home').hidden=false;const a=ACT[id],box=document.createElement('div');stage.append(box);a.render(box);scrollTo(0,0)}
+ else{$('#home').hidden=true;stage.innerHTML=`<h1>Игровая лаборатория</h1><p class="sub">Десять интерактивных заданий по курсу «Проектная робототехника через STEAM-подход». Выберите игру.</p><div class="hub">${HUB.map(k=>`<button class="tile" data-go="${k}"><i>${esc(ACT[k].tag)}</i><b>${esc(ACT[k].title)}</b><span>${esc(ACT[k].desc)}</span></button>`).join('')}</div>`;
+  $$('[data-go]').forEach(b=>b.onclick=()=>{location.hash=b.dataset.go})}};
+$('#home').onclick=()=>{history.replaceState(null,'',location.pathname+location.search);route()};
+$('#theme').onclick=()=>{const r=document.documentElement,d=getComputedStyle(r).colorScheme.includes('dark');r.dataset.theme=d?'light':'dark'};
+addEventListener('hashchange',route);route();
+</script>
